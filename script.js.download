@@ -1,0 +1,97 @@
+const questions = [
+  {q:"متى تأتي قاعدة الإخفاء؟", options:["قبل حروف الغنة ✅","بعد حروف الغنة","قبل الفتح"], answer:0},
+  {q:"متى تأتي قاعدة الإدغام؟", options:["عند تلاقي نون ساكنة أو تنوين مع أحد أحرف الإدغام ✅","في أول الكلمة","بعد السكون فقط"], answer:0},
+  {q:"متى تأتي قاعدة الإقلاب؟", options:["إذا جاء النون الساكنة أو التنوين قبل الباء ✅","بعد الميم","قبل التاء"], answer:0},
+  {q:"المدغام الصغير؟", options:["يدغم مع غنة ✅","يدغم بدون غنة","يترك"], answer:0},
+  {q:"إظهار حلقي يحدث؟", options:["إذا لم يلتقِ بحرف الإخفاء ✅","في أول الكلمة","بعد الإدغام"], answer:0},
+  {q:"أحد أحكام النون الساكنة", options:["الإظهار ✅","الإخفاء","الإقلاب"], answer:0},
+  {q:"التنوين يمكن أن يأتي؟", options:["في آخر الكلمة ✅","في أول الكلمة","وسط الكلمة"], answer:0},
+  {q:"حروف الإخفاء من:", options:["ث، ج، د، ذ ✅","أ، ب، ت","و، ز، ر"], answer:0},
+  {q:"الإدغام الكامل مع غنة يكون؟", options:["يندمج مع غنة ✅","يندمج بدون غنة","يقرأ بوضوح"], answer:0},
+  {q:"الإقلاب يحدث مع؟", options:["الباء ✅","اللام","الواو"], answer:0}
+];
+
+let currentQuestion = 0;
+let timeLeft = 20;
+let timerInterval;
+
+// بدء اللعبة عند الضغط على الزر
+document.getElementById("startBtn").addEventListener("click", ()=>{
+  document.getElementById("startBtn").style.display = "none";
+  document.getElementById("game").style.display = "block";
+  showQuestion();
+});
+
+function showQuestion(){
+  if(currentQuestion >= questions.length){
+    document.getElementById("question").innerText = "🎉 انتهت اللعبة!";
+    document.getElementById("options").innerHTML = "نتيجتك: " + currentQuestion + " / " + questions.length;
+    document.getElementById("timer").style.display = "none";
+    clearInterval(timerInterval);
+    return;
+  }
+  let q = questions[currentQuestion];
+  document.getElementById("question").innerText = q.q;
+  const optionsDiv = document.getElementById("options");
+  optionsDiv.innerHTML = "";
+  q.options.forEach((opt,i)=>{
+    const btn = document.createElement("button");
+    btn.innerText = opt;
+    btn.onclick = ()=>checkAnswer(i);
+    optionsDiv.appendChild(btn);
+  });
+  timeLeft = 20;
+  document.getElementById("timer").innerText = "الوقت: " + timeLeft;
+  clearInterval(timerInterval);
+  timerInterval = setInterval(countdown,1000);
+}
+
+function countdown(){
+  timeLeft--;
+  document.getElementById("timer").innerText = "الوقت: " + timeLeft;
+  document.getElementById("tickSound").play();
+  if(timeLeft <=0){
+    clearInterval(timerInterval);
+    document.getElementById("timeOverSound").play();
+    showNextQuestion();
+  }
+}
+
+function checkAnswer(index){
+  clearInterval(timerInterval);
+  const q = questions[currentQuestion];
+  const result = document.getElementById("result");
+  const emoji = document.createElement("span");
+  emoji.classList.add("emoji");
+  if(index === q.answer){
+    result.innerHTML = "✅ إجابة صحيحة!";
+    emoji.innerText = "🎉";
+    document.getElementById("correctSound").play();
+    createStars();
+  }else{
+    result.innerHTML = "❌ إجابة خاطئة!";
+    emoji.innerText = "😢";
+    document.getElementById("wrongSound").play();
+  }
+  result.appendChild(emoji);
+  setTimeout(showNextQuestion,1000);
+}
+
+function showNextQuestion(){
+  currentQuestion++;
+  document.getElementById("result").innerHTML = "";
+  showQuestion();
+}
+
+// نجوم متطايرة عند الإجابة الصحيحة
+function createStars(){
+  for(let i=0;i<5;i++){
+    const star = document.createElement("div");
+    star.className="star";
+    star.innerText="⭐";
+    star.style.left = Math.random()*80 + "%";
+    star.style.top = "80%";
+    document.body.appendChild(star);
+    setTimeout(()=>{document.body.removeChild(star)},1000);
+  }
+}
